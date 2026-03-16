@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rock Paper Scissors — мультиплеер</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* Дополнительные стили для отображения имён и счёта */
+    .result_images {
+      display: flex;
+      gap: 7rem;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      margin-bottom: 10px;
+    }
+    .user_result, .opponent_result {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .user_name, .opponent_name {
+      margin-top: 8px;
+      font-size: 1rem;
+      color: #7d2ae8;
+      font-weight: 500;
+    }
+    .score {
+      text-align: center;
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: #333;
+      margin: 0 0 1rem 0;
+      background: #f0f0f0;
+      padding: 0.5rem 1rem;
+      border-radius: 40px;
+      display: inline-block;
+    }
+    .result_field {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    /* Стили для кнопки выхода */
+    .exit-btn {
+      background: #c62828;
+      color: white;
+      border: none;
+      border-radius: 40px;
+      padding: 12px 30px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #8b1e1e;
+      transition: 0.1s;
+      font-family: 'Audiowide', sans-serif;
+      letter-spacing: 1px;
+      margin-top: 20px;
+    }
+    .exit-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #8b1e1e;
+    }
+    .exit-btn:hover {
+      background: #d32f2f;
+    }
+  </style>
+</head>
+<body>
+  <section class="container">
+    <div class="result_field">
+      <div class="result_images">
+        <span class="user_result">
+          <img src="images/rock.png" alt="Ваш выбор" />
+          <span class="user_name" id="yourName">Вы</span>
+        </span>
+        <span class="opponent_result">
+          <img src="images/rock.png" alt="Выбор соперника" />
+          <span class="opponent_name" id="opponentName">Соперник</span>
+        </span>
+      </div>
+      <div class="score" id="score">0 : 0</div>
+      <div class="result" id="resultMessage">Го играть!</div>
+    </div>
+
+    <div class="option_images">
+      <span class="option_image" data-choice="R">
+        <img src="images/rock.png" alt="Камень" />
+        <p>Камень</p>
+      </span>
+      <span class="option_image" data-choice="P">
+        <img src="images/paper.png" alt="Бумага" />
+        <p>Бумага</p>
+      </span>
+      <span class="option_image" data-choice="S">
+        <img src="images/scissors.png" alt="Ножницы" />
+        <p>Ножницы</p>
+      </span>
+    </div>
+
+    <!-- Кнопка выхода из игры -->
+    <div style="text-align: center;">
+      <button id="exitGameBtn" class="exit-btn">Выйти из игры</button>
+    </div>
+    <!-- Скрытый индикатор записи (только для отладки) -->
+<div id="recording-indicator" style="position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; background:red;" data-status="stopped"></div>
+  </section>
+  
+  <!-- Подключаем Socket.IO и основной скрипт игры -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="script.js" defer></script>
+</body>
+</html>

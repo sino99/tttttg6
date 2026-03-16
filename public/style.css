@@ -1,0 +1,199 @@
+/* Import Google font - Audiowide */
+@import url('https://fonts.googleapis.com/css2?family=Audiowide&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Audiowide", sans-serif;
+}
+
+body {
+  height: 100vh;
+  display: flex;
+  padding: 15px;
+  align-items: center;
+  justify-content: center;
+  background: #f6f7fb;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  max-width: 535px;
+  width: 100%;
+  padding: 2rem 5rem;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+}
+
+.result_images {
+  display: flex;
+  gap: 7rem;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  margin-bottom: 10px;
+}
+
+.user_result, .opponent_result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.user_name, .opponent_name {
+  margin-top: 8px;
+  font-size: 1rem;
+  color: #7d2ae8;
+  font-weight: 500;
+}
+
+.score {
+  text-align: center;
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: #333;
+  margin: 0 0 1rem 0;
+  background: #f0f0f0;
+  padding: 0.5rem 1rem;
+  border-radius: 40px;
+  display: inline-block;
+}
+
+.result_field {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.container.start .user_result {
+  transform-origin: left;
+  animation: userShake 0.7s ease infinite;
+}
+
+@keyframes userShake {
+  50% {
+    transform: rotate(10deg);
+  }
+}
+
+.container.start .opponent_result {
+  transform-origin: right;
+  animation: opponentShake 0.7s ease infinite;
+}
+
+@keyframes opponentShake {
+  50% {
+    transform: rotate(-10deg);
+  }
+}
+
+.result_images img {
+  width: 100px;
+}
+
+.user_result img {
+  transform: rotate(90deg);
+}
+
+.opponent_result img {
+  transform: rotate(-90deg) rotateY(180deg);
+}
+
+.result {
+  text-align: center;
+  font-size: 2rem;
+  color: #7d2ae8;
+  margin: 1.5rem 0;
+}
+
+.option_image img {
+  width: 50px;
+}
+
+.option_images {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  margin-top: 2.5rem;
+  justify-content: space-evenly;
+}
+
+.container.start .option_images {
+  pointer-events: none;
+}
+
+.option_image {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 0.5;
+  cursor: pointer;
+  transition: opacity 0.3s ease;
+}
+
+.option_image:hover {
+  opacity: 1;
+}
+
+.option_image.active {
+  opacity: 1;
+}
+
+.option_image img {
+  pointer-events: none;
+}
+
+.option_image p {
+  color: #7d2ae8;
+  font-size: 1.235rem;
+  margin-top: 1rem;
+  pointer-events: none;
+}
+
+/* Responsive media query code for small devices */
+@media (max-width: 768px) {
+  .container {
+    padding: 2rem;
+  }
+
+  .result_images img {
+    width: 80px;
+  }
+
+  .result_images {
+    gap: 3rem;
+  }
+}
+
+@media (max-width: 500px) {
+  .option_images {
+    justify-content: space-between;
+  }
+
+  .option_image img {
+    width: 40px;
+  }
+
+  .result_images {
+    gap: 1.5rem;
+  }
+
+  .score {
+    font-size: 1.5rem;
+  }
+}
+
+/* Стиль для момента, когда соперник уже сходил, а мы ещё нет */
+.container.opponent-waiting .result {
+  color: #ff9800;
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  0% { opacity: 1; }
+  50% { opacity: 0.6; }
+  100% { opacity: 1; }
+}

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Админ-панель | Видеозаписи</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, sans-serif;
+    }
+    body {
+      background: #1e1e2f;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .admin-container {
+      width: 100%;
+      max-width: 1200px;
+      background: #2d2d44;
+      border-radius: 30px;
+      padding: 30px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+    }
+    h1 {
+      color: #e0e0ff;
+      margin-bottom: 25px;
+      font-weight: 400;
+      border-bottom: 2px solid #5a5a8a;
+      padding-bottom: 15px;
+    }
+    .login-form {
+      max-width: 320px;
+      margin: 50px auto;
+      background: #3a3a5a;
+      padding: 30px;
+      border-radius: 20px;
+    }
+    .login-form h2 {
+      color: white;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .login-form input {
+      width: 100%;
+      padding: 15px;
+      margin: 10px 0;
+      border: none;
+      border-radius: 40px;
+      background: #2a2a40;
+      color: white;
+      font-size: 16px;
+    }
+    .login-form button {
+      width: 100%;
+      padding: 15px;
+      background: #6a5acd;
+      border: none;
+      border-radius: 40px;
+      color: white;
+      font-weight: bold;
+      font-size: 18px;
+      cursor: pointer;
+      margin-top: 15px;
+    }
+    .login-form button:hover {
+      background: #7b6cd9;
+    }
+    .error {
+      color: #ff6b6b;
+      margin-top: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      color: #ddd;
+    }
+    th, td {
+      padding: 12px 10px;
+      text-align: left;
+      border-bottom: 1px solid #5a5a8a;
+    }
+    th {
+      color: #b0b0ff;
+      font-weight: 500;
+    }
+    tr:hover {
+      background: #3a3a5a;
+    }
+    .video-link {
+      color: #87cefa;
+      text-decoration: none;
+    }
+    .video-link:hover {
+      text-decoration: underline;
+    }
+    .delete-btn {
+      background: #dc143c;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .delete-btn:hover {
+      background: #b22222;
+    }
+    .empty {
+      text-align: center;
+      padding: 30px;
+      color: #aaa;
+    }
+    .logout {
+      float: right;
+      background: #555;
+      color: white;
+      border: none;
+      padding: 8px 20px;
+      border-radius: 40px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-container" id="app">
+    <div v-if="!authenticated" class="login-form">
+      <h2>Вход для администратора</h2>
+      <input type="text" v-model="username" placeholder="Логин" autocomplete="off">
+      <input type="password" v-model="password" placeholder="Пароль">
+      <button @click="login">Войти</button>
+      <div class="error" v-if="loginError">{{ loginError }}</div>
+    </div>
+
+    <div v-else>
+      <div style="display: flex; align-items: center; justify-content: space-between;">
+        <h1>📹 Все видеозаписи</h1>
+        <button class="logout" @click="logout">Выйти</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Дата</th>
+            <th>Пользователь</th>
+            <th>Игра</th>
+            <th>Сегмент</th>
+            <th>Файл</th>
+            <th>Действия</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="video in videos" :key="video.id">
+            <td>{{ video.id }}</td>
+            <td>{{ formatDate(video.createdAt) }}</td>
+            <td>{{ video.username }}</td>
+            <td>{{ video.gameId || '—' }}</td>
+            <td>{{ video.segmentIndex }}</td>
+            <td><a :href="'/api/video/' + video.filename" target="_blank" class="video-link">смотреть</a></td>
+            <td><button class="delete-btn" @click="deleteVideo(video.id)">Удалить</button></td>
+          </tr>
+          <tr v-if="videos.length === 0">
+            <td colspan="7" class="empty">Записей пока нет</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+  <script>
+    new Vue({
+      el: '#app',
+      data: {
+        authenticated: false,
+        username: '',
+        password: '',
+        loginError: '',
+        videos: []
+      },
+      methods: {
+        login() {
+          if (this.username === 'sino' && this.password === 'sino99') {
+            this.authenticated = true;
+            this.loginError = '';
+            this.fetchVideos();
+          } else {
+            this.loginError = 'Неверный логин или пароль';
+          }
+        },
+        logout() {
+          this.authenticated = false;
+          this.username = '';
+          this.password = '';
+        },
+        async fetchVideos() {
+          try {
+            const res = await fetch('/admin/videos', {
+              headers: { 'Authorization': 'Basic ' + btoa('sino:sino99') }
+            });
+            if (res.ok) {
+              this.videos = await res.json();
+            } else {
+              alert('Ошибка загрузки списка');
+            }
+          } catch (err) {
+            alert('Сетевая ошибка');
+          }
+        },
+        async deleteVideo(id) {
+          if (!confirm('Удалить видео?')) return;
+          try {
+            const res = await fetch('/admin/videos/' + id, {
+              method: 'DELETE',
+              headers: { 'Authorization': 'Basic ' + btoa('sino:sino99') }
+            });
+            if (res.ok) {
+              this.videos = this.videos.filter(v => v.id !== id);
+            } else {
+              alert('Не удалось удалить');
+            }
+          } catch (err) {
+            alert('Ошибка сети');
+          }
+        },
+        formatDate(dateStr) {
+          const d = new Date(dateStr);
+          return d.toLocaleString('ru-RU', {
+            day: '2-digit', month: '2-digit', year: 'numeric',
+            hour: '2-digit', minute: '2-digit'
+          });
+        }
+      }
+    });
+  </script>
+</body>
+</html>
